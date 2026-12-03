@@ -26,7 +26,7 @@ describe('caixin plugin', () => {
 
   it('TC-CX3: photo links are filtered out', async () => {
     const items = await plugin.list(ctx, { limit: 50 });
-    assert.ok(items.every((i) => !i.url.includes('photos.caixin.com')));
+    assert.ok(items.every((i) => new URL(i.url).hostname !== 'photos.caixin.com'));
   });
 
   it('TC-CX4: notes contain date', async () => {

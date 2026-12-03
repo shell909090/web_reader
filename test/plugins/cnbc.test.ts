@@ -26,7 +26,7 @@ describe('cnbc plugin', () => {
 
   it('TC-CNBC2: all urls contain cnbc.com', async () => {
     const items = await plugin.list(ctx, { limit: 50 });
-    assert.ok(items.every((i) => i.url.includes('cnbc.com')));
+    assert.ok(items.every((i) => new URL(i.url).hostname === 'www.cnbc.com'));
   });
 
   it('TC-CNBC3: specific category tech is respected', async () => {

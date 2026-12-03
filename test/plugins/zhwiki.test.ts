@@ -51,7 +51,7 @@ describe('zhwiki plugin', () => {
   it('TC-ZW5: search returns items with zh.wikipedia.org urls', async () => {
     const items = await plugin.search!(ctx, '人工智能', 5);
     assert.ok(items.length >= 3);
-    assert.ok(items.every((i) => i.url.includes('zh.wikipedia.org')));
+    assert.ok(items.every((i) => new URL(i.url).hostname === 'zh.wikipedia.org'));
     assert.ok(items.every((i) => i.source === 'zhwiki'));
   });
 

@@ -21,7 +21,7 @@ describe('wsj plugin', () => {
 
   it('TC-WSJ2: all urls contain wsj.com', async () => {
     const items = await plugin.list(ctx, { limit: 50 });
-    assert.ok(items.every((i) => i.url.includes('wsj.com')));
+    assert.ok(items.every((i) => new URL(i.url).hostname === 'www.wsj.com'));
   });
 
   it('TC-WSJ3: single category markets returns items', async () => {

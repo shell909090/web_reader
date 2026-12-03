@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import plugin from '../../plugins/wiki.ts';
+import zhwiki from '../../plugins/zhwiki.ts';
 import { makeLogger } from '../../lib.ts';
 import type { Ctx } from '../../lib.ts';
 
@@ -79,3 +80,17 @@ it('accepts absolute Wikipedia links and deduplicates mixed URL forms', async ()
   assert.equal(items[0].summary, 'A reported earthquake affected several towns.');
   assert.equal(items[0].notes, 'Wikipedia · November 8 · Science');
 });
+
+for (const wiki of [plugin, zhwiki]) {
+  it(`${wiki.id} extracts text from snippets with quoted delimiters`, async () => {
+    const html = JSON.stringify({
+      query: { search: [{ title: 'Result', snippet: 'A <span title="1 > 0">B &amp; C</span>' }] },
+    });
+    const [item] = await wiki.search!(
+      { ...ctx, httpGet: async () => ({ status: 200, html, finalUrl: '' }) },
+      'Result',
+      1,
+    );
+    assert.equal(item.summary, 'A B & C');
+  });
+}

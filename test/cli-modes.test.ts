@@ -123,13 +123,15 @@ test('list preserves successful sources and reports complete failure', async (t)
   const request = t.mock.method(
     undici,
     'fetch',
-    async (url: Parameters<typeof undici.fetch>[0]) =>
-      new Response(
-        String(url).includes('theverge.com')
+    async (url: Parameters<typeof undici.fetch>[0]) => {
+      const isTheVerge = new URL(String(url)).hostname === 'www.theverge.com';
+      return new Response(
+        isTheVerge
           ? '<feed><entry><title>Useful article</title><link href="https://example.com/story"/></entry></feed>'
           : 'Unavailable',
-        { status: String(url).includes('theverge.com') ? 200 : 404 },
-      ),
+        { status: isTheVerge ? 200 : 404 },
+      );
+    },
   );
   assert.equal(await main(['-s', 'theverge,polymarket']), 0);
   const observed = JSON.parse(output);

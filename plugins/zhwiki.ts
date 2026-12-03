@@ -99,7 +99,7 @@ const plugin: Plugin = {
       title: r.title,
       url: `${BASE}/wiki/${encodeURIComponent(r.title.replace(/ /g, '_'))}`,
       notes: '中文维基百科',
-      summary: r.snippet.replace(/<[^>]+>/g, '').trim() || undefined,
+      summary: cheerio.load(r.snippet, {}, false).root().text().trim() || undefined,
     }));
   },
 };

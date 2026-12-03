@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import plugin from '../../plugins/reddit.ts';
+import { parseFeed } from '../../src/feeds/reddit.ts';
 import { makeLogger } from '../../lib.ts';
 import type { Ctx } from '../../lib.ts';
 
@@ -48,4 +49,14 @@ describe('reddit plugin', () => {
     const items = await plugin.list(ctx, { limit: 3, categories: ['ml'] });
     assert.ok(items.length <= 3);
   });
+});
+
+it('decodes one entity layer in Reddit titles and discussion summaries', () => {
+  const text = 'Entity example &lt; &amp;lt; &amp;quot;';
+  const [item] = parseFeed(
+    `<entry><title>${text}</title><link rel="alternate" href="https://www.reddit.com/r/news/"/><content>${text}</content></entry>`,
+    'reddit',
+  );
+  assert.equal(item.title, 'Entity example < &lt; &quot;');
+  assert.equal(item.summary, item.title);
 });

@@ -97,7 +97,7 @@ const plugin: Plugin = {
       title: r.title,
       url: `https://en.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g, '_'))}`,
       notes: 'Wikipedia',
-      summary: r.snippet.replace(/<[^>]+>/g, '').trim() || undefined,
+      summary: cheerio.load(r.snippet, {}, false).root().text().trim() || undefined,
     }));
   },
 };

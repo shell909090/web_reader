@@ -21,7 +21,7 @@ describe('nytimes plugin', () => {
 
   it('TC-NYT2: all urls point to cn.nytimes.com', async () => {
     const items = await plugin.list(ctx, { limit: 20 });
-    assert.ok(items.every((i) => i.url.includes('cn.nytimes.com')));
+    assert.ok(items.every((i) => new URL(i.url).hostname === 'cn.nytimes.com'));
   });
 
   it('TC-NYT3: titles contain Chinese characters', async () => {

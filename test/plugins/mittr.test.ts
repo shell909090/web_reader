@@ -25,7 +25,7 @@ describe('mittr plugin', () => {
 
   it('TC-MITTR2: all urls point to technologyreview.com', async () => {
     const items = await plugin.list(ctx, { limit: 50 });
-    assert.ok(items.every((i) => i.url.includes('technologyreview.com')));
+    assert.ok(items.every((i) => new URL(i.url).hostname === 'www.technologyreview.com'));
   });
 
   it('TC-MITTR3: notes include MIT TR and pubDate', async () => {

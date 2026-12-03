@@ -26,7 +26,7 @@ describe('theverge plugin', () => {
   it('TC-TV2: all urls contain theverge.com', async () => {
     const items = await plugin.list(ctx, { limit: 20 });
     assert.ok(
-      items.every((i) => i.url.includes('theverge.com')),
+      items.every((i) => new URL(i.url).hostname === 'www.theverge.com'),
       'Some items have URLs that do not contain theverge.com',
     );
   });
