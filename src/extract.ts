@@ -1,4 +1,5 @@
-import { contentMode, fallbackReason, type ContentMode } from './content-mode.ts';
+import { pageDocument, fullPageHtml, fallbackHtml } from './html-content.ts';
+import { contentMode, type ContentMode } from './content-mode.ts';
 import type { HttpResponse } from './types.ts';
 import { createRequire } from 'node:module';
 const _require = createRequire(import.meta.url);
@@ -32,68 +33,30 @@ export function extractMarkdown(
   selection?: ContentMode | boolean,
   debug: (message: string) => void = () => undefined,
 ): string {
-  // Dynamic require to avoid circular ESM/CJS issues with jsdom and readability
-  const { JSDOM, VirtualConsole } = _require('jsdom') as typeof import('jsdom');
-  const { Readability } = _require('@mozilla/readability') as typeof import('@mozilla/readability');
-
-  // Suppress CSS/resource parse errors (common with complex modern sites like Reddit)
-  const vc = new VirtualConsole();
-  vc.on('jsdomError', () => undefined);
-
-  const dom = new JSDOM(html, { url, virtualConsole: vc });
+  const original = pageDocument(html, url);
   const mode = contentMode(selection);
   if (mode === 'full') {
-    dom.window.document
-      .querySelectorAll('script, style, noscript, template')
-      .forEach((node) => node.remove());
-    // Resolve relative URLs without Readability preprocessing.
-    for (const node of dom.window.document.querySelectorAll('[href], [src]')) {
-      for (const attr of ['href', 'src']) {
-        const value = node.getAttribute(attr);
-        if (value) {
-          try {
-            node.setAttribute(attr, new URL(value, url).href);
-          } catch {
-            /* Preserve malformed URLs. */
-          }
-        }
-      }
-    }
-    const markdown = _td.turndown(dom.window.document.body.innerHTML).trim();
+    const markdown = _td.turndown(fullPageHtml(original, url)).trim();
     if (!markdown) throw new ExtractError(`Empty page content at ${url}`);
     return markdown;
   }
 
-  const original = dom.window.document;
-  const reader = new Readability(original.cloneNode(true) as Document);
-  const article = reader.parse();
-
+  const { Readability } = _require('@mozilla/readability') as typeof import('@mozilla/readability');
+  const article = new Readability(original.cloneNode(true) as Document).parse();
   if (mode === 'auto') {
-    const candidate = original.cloneNode(true) as Document;
-    candidate
-      .querySelectorAll('nav, footer, form, script, style, noscript, template, [role="navigation"]')
-      .forEach((node) => node.remove());
-    const region = candidate.querySelector('main, [role="main"], article');
-    const baseline = region ?? candidate.body;
-    const parsed = new JSDOM(article?.content ?? '').window.document.body;
-    const reason =
-      !article?.content || (article.textContent?.trim().length ?? 0) < 200
-        ? 'article extraction failed or returned too little text'
-        : region
-          ? fallbackReason(region, parsed)
-          : undefined;
-    if (reason) {
-      debug(`content mode: ${region ? 'main region' : 'full page'}; ${reason}`);
-      return extractMarkdown(baseline.outerHTML, url, 'full', debug);
-    }
-    debug('content mode: article; content retention checks passed');
+    const replacement = fallbackHtml(original, article?.content, article?.textContent, debug);
+    if (replacement) return extractMarkdown(replacement, url, 'full', debug);
   }
 
-  if (!article?.content) {
+  return articleMarkdown(article?.content, url);
+}
+
+function articleMarkdown(content: string | null | undefined, url: string): string {
+  if (!content) {
     throw new ExtractError(`Readability found no article content at ${url}`);
   }
 
-  let md = _td.turndown(article.content);
+  let md = _td.turndown(content);
   md = md.replace(TRAILING_NOISE_RE, '');
   md = md.replace(MULTI_BLANK_RE, '\n\n');
   md = md.trim();

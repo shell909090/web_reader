@@ -42,22 +42,12 @@ export function parseCLI(argv: string[]): ParsedArgs | null {
   if (!common) return null;
   if (raw.values.query !== undefined) return parseQueryArgs(raw, common);
   if (raw.values.sources) return parseListArgs(raw, common);
-  if (raw.values['only-main-content'] && raw.values['no-only-main-content']) {
-    process.stderr.write('[ERROR] Content switches are mutually exclusive\n');
-    return null;
-  }
+  return parseDetailArgs(raw, common);
+}
+
+function parseDetailArgs(raw: RawArgs, common: CommonArgs): ParsedArgs | null {
+  if (!validContentOptions(raw.values)) return null;
   const contentMode = raw.values['content-mode'];
-  if (
-    contentMode !== undefined &&
-    (!['auto', 'article', 'full'].includes(String(contentMode)) ||
-      raw.values['only-main-content'] ||
-      raw.values['no-only-main-content'])
-  ) {
-    process.stderr.write(
-      '[ERROR] --content-mode requires auto|article|full and cannot be combined with content switches\n',
-    );
-    return null;
-  }
   const onlyMainContent = raw.values['no-only-main-content']
     ? false
     : raw.values['only-main-content']
@@ -72,4 +62,24 @@ export function parseCLI(argv: string[]): ParsedArgs | null {
     ...common,
     ...(onlyMainContent === undefined ? {} : { onlyMainContent }),
   };
+}
+
+function validContentOptions(values: RawArgs['values']): boolean {
+  if (values['only-main-content'] && values['no-only-main-content']) {
+    process.stderr.write('[ERROR] Content switches are mutually exclusive\n');
+    return false;
+  }
+  const contentMode = values['content-mode'];
+  if (
+    contentMode !== undefined &&
+    (!['auto', 'article', 'full'].includes(String(contentMode)) ||
+      values['only-main-content'] ||
+      values['no-only-main-content'])
+  ) {
+    process.stderr.write(
+      '[ERROR] --content-mode requires auto|article|full and cannot be combined with content switches\n',
+    );
+    return false;
+  }
+  return true;
 }
