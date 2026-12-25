@@ -49,3 +49,15 @@ test('security report rejects empty or wrong scan targets', () => {
   }
   assert.throws(() => summarizeSecurity(report, {}), /Missing lockfile/);
 });
+
+test('local links require a versioned target covered by the scan', () => {
+  const packages = {
+    ...lock.packages,
+    'node_modules/alias': { link: true, resolved: 'compat/runtime' },
+  };
+  assert.throws(() => summarizeSecurity(report, { packages }), /Invalid package link/);
+  packages['compat/runtime'] = { name: 'runtime', version: '1.0.0' };
+  summarizeSecurity(report, { packages });
+  packages['compat/runtime'].version = '2.0.0';
+  assert.throws(() => summarizeSecurity(report, { packages }), /Dependency absent/);
+});

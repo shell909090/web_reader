@@ -15,6 +15,12 @@ export function summarizeSecurity(report, lock) {
   const scanned = new Set(result.Packages.map((pkg) => `${pkg.Name}@${pkg.Version}`));
   for (const [location, dependency] of Object.entries(lock.packages)) {
     if (!location) continue;
+    // npm records local links separately from their versioned targets.
+    if (dependency.link) {
+      const target = lock.packages[dependency.resolved];
+      if (!target?.version || target.link) throw new Error(`Invalid package link: ${location}`);
+      continue;
+    }
     const name = dependency.name ?? location.split('node_modules/').at(-1);
     if (!scanned.has(`${name}@${dependency.version}`)) {
       throw new Error(`Dependency absent from scan: ${name}@${dependency.version}`);

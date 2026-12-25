@@ -6,9 +6,10 @@
     "web_reader": "./bin/web_reader"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@mozilla/readability": "^0.6.0",
     "cheerio": "^1.2.0",
+    "domutils": "file:compat/domutils",
     "jsdom": "^31.3.0",
     "smol-toml": "^1.9.1",
     "tsx": "^4.23.16",
@@ -27,15 +28,16 @@
     "eslint-plugin-sonarjs": "^4.2.3",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   },
   "engines": {
     "node": ">=26.0.0"
   },
   "overrides": {
-    "glob": "15.0.5",
-    "minimatch": "11.0.13",
+    "glob": "15.0.9",
+    "minimatch": "11.0.21",
     "css-what": "8.1.0",
-    "parse5": "8.1.1"
+    "parse5": "8.1.1",
+    "domutils": "$domutils"
   }
 }
